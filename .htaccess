@@ -1,0 +1,34 @@
+# ── Prevent directory listing ─────────────────────────────────────────────────
+Options -Indexes
+
+# ── Block common bots and scrapers at Apache level ────────────────────────────
+RewriteEngine On
+
+RewriteCond %{HTTP_USER_AGENT} (bot|crawl|spider|slurp|wget|curl|scrapy|python|axios|go-http|libwww|lwp|okhttp|ruby|ahrefsbot|semrushbot|dotbot|mj12bot|gptbot|ccbot|claudebot|anthropic|bytespider|petalbot) [NC]
+RewriteRule .* - [F,L]
+
+# ── Block access to submit.php directly from the browser bar ─────────────────
+# (Only allow it to be called from the same domain via Referer or AJAX)
+RewriteCond %{REQUEST_URI} ^/submit\.php$ [NC]
+RewriteCond %{HTTP_X_REQUESTED_WITH} !XMLHttpRequest [NC]
+RewriteCond %{HTTP_REFERER} !^https?://%{HTTP_HOST}/ [NC]
+RewriteRule .* - [F,L]
+
+# ── Prevent access to .htaccess itself ───────────────────────────────────────
+<Files .htaccess>
+    Order allow,deny
+    Deny from all
+</Files>
+
+# ── Disable ETags (reduces fingerprinting) ───────────────────────────────────
+FileETag None
+Header unset ETag
+
+# ── Remove server signature ───────────────────────────────────────────────────
+ServerSignature Off
+
+# ── Prevent MIME-type sniffing ────────────────────────────────────────────────
+Header always set X-Content-Type-Options "nosniff"
+
+# ── Prevent page from being framed (clickjacking) ────────────────────────────
+Header always set X-Frame-Options "DENY"
